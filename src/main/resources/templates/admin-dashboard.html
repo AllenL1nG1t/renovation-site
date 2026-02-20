@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.title}">Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor Admin</div>
+        <nav class="admin-nav-actions">
+            <label class="lang-select-wrap">
+                <span th:text="#{admin.language}">Language</span>
+                <select id="adminLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+            <a th:href="@{/admin/logout}" th:text="#{admin.logout}">Logout</a>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <h1 th:text="#{admin.dashboard}">Management Dashboard</h1>
+
+    <nav class="admin-menu">
+        <a th:href="@{/admin/dashboard(tab='areas',lang=${selectedLang})}" th:classappend="${activeTab == 'areas'} ? 'active'">[[#{admin.menu.areas}]]</a>
+        <a th:href="@{/admin/dashboard(tab='quote-options',lang=${selectedLang})}" th:classappend="${activeTab == 'quote-options'} ? 'active'">[[#{admin.menu.quoteOptions}]]</a>
+        <a th:href="@{/admin/dashboard(tab='services',lang=${selectedLang})}" th:classappend="${activeTab == 'services'} ? 'active'">[[#{admin.menu.services}]]</a>
+        <a th:href="@{/admin/dashboard(tab='blogs',lang=${selectedLang})}" th:classappend="${activeTab == 'blogs'} ? 'active'">[[#{admin.menu.blogs}]]</a>
+        <a th:href="@{/admin/dashboard(tab='quotes',lang=${selectedLang})}" th:classappend="${activeTab == 'quotes'} ? 'active'">[[#{admin.menu.quotes}]]</a>
+    </nav>
+
+    <div class="stats">
+        <div class="card"><h3 th:text="#{admin.stat.quotes}">Quote Requests</h3><p th:text="${quoteCount}"></p></div>
+        <div class="card"><h3 th:text="#{admin.stat.areas}">Coverage Areas</h3><p th:text="${areaCount}"></p></div>
+    </div>
+
+    <section th:if="${activeTab == 'areas'}">
+        <h2 th:text="#{admin.areas.title}">Service Areas</h2>
+        <form class="inline-form" th:action="@{/admin/areas}" method="post">
+            <input type="hidden" name="lang" th:value="${selectedLang}">
+            <input type="hidden" name="tab" value="areas">
+            <input name="city" th:placeholder="#{admin.areas.city}" required>
+            <input name="zipCode" th:placeholder="#{admin.areas.zip}" required>
+            <button class="btn" type="submit" th:text="#{admin.add}">Add</button>
+        </form>
+        <table>
+            <thead>
+            <tr><th>ID</th><th th:text="#{admin.areas.city}">City</th><th th:text="#{admin.areas.zip}">Zip</th><th th:text="#{admin.action}">Action</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="a : ${areas}">
+                <form th:action="@{/admin/areas/update}" method="post">
+                    <td><input type="hidden" name="id" th:value="${a.id}"><span th:text="${a.id}"></span></td>
+                    <td><input name="city" th:value="${a.city}" required></td>
+                    <td><input name="zipCode" th:value="${a.zipCode}" required></td>
+                    <td class="action-row">
+                        <input type="hidden" name="lang" th:value="${selectedLang}">
+                        <input type="hidden" name="tab" value="areas">
+                        <button type="submit" class="btn" th:text="#{admin.save}">Save</button>
+                </form>
+                <form th:action="@{/admin/areas/delete}" method="post" class="inline-delete">
+                    <input type="hidden" name="id" th:value="${a.id}">
+                    <input type="hidden" name="lang" th:value="${selectedLang}">
+                    <input type="hidden" name="tab" value="areas">
+                    <button type="submit" th:text="#{admin.delete}">Delete</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${activeTab == 'quote-options'}">
+        <h2 th:text="#{admin.options.style.title}">Quote Style Options</h2>
+        <form class="inline-form" th:action="@{/admin/options}" method="post">
+            <input type="hidden" name="type" value="STYLE">
+            <input type="hidden" name="lang" th:value="${selectedLang}">
+            <input type="hidden" name="tab" value="quote-options">
+            <input name="valueCode" placeholder="valueCode" required>
+            <input name="labelEn" placeholder="Label EN" required>
+            <input name="labelZh" placeholder="Label 中文" required>
+            <input name="unitPrice" type="number" step="0.01" min="0" th:placeholder="#{admin.options.unitPrice}" required>
+            <input name="sortOrder" type="number" min="0" th:placeholder="#{admin.sort}">
+            <button class="btn" type="submit" th:text="#{admin.add}">Add</button>
+        </form>
+        <table>
+            <thead><tr><th>ID</th><th>valueCode</th><th>EN</th><th>中文</th><th th:text="#{admin.options.unitPrice}">Unit Price</th><th th:text="#{admin.sort}">Sort</th><th th:text="#{admin.action}">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="opt : ${styleOptions}">
+                <form th:action="@{/admin/options/update}" method="post">
+                    <td><input type="hidden" name="id" th:value="${opt.id}"><input type="hidden" name="type" value="STYLE"><span th:text="${opt.id}"></span></td>
+                    <td><input name="valueCode" th:value="${opt.valueCode}" required></td>
+                    <td><input name="labelEn" th:value="${opt.labelEn}" required></td>
+                    <td><input name="labelZh" th:value="${opt.labelZh}" required></td>
+                    <td><input name="unitPrice" type="number" step="0.01" min="0" th:value="${opt.unitPrice}" required></td>
+                    <td><input name="sortOrder" type="number" min="0" th:value="${opt.sortOrder}"></td>
+                    <td class="action-row">
+                        <input type="hidden" name="lang" th:value="${selectedLang}">
+                        <input type="hidden" name="tab" value="quote-options">
+                        <button type="submit" class="btn" th:text="#{admin.save}">Save</button>
+                </form>
+                <form th:action="@{/admin/options/delete}" method="post" class="inline-delete">
+                    <input type="hidden" name="id" th:value="${opt.id}">
+                    <input type="hidden" name="lang" th:value="${selectedLang}">
+                    <input type="hidden" name="tab" value="quote-options">
+                    <button type="submit" th:text="#{admin.delete}">Delete</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2 th:text="#{admin.options.budget.title}">Quote Budget Options</h2>
+        <form class="inline-form" th:action="@{/admin/options}" method="post">
+            <input type="hidden" name="type" value="BUDGET">
+            <input type="hidden" name="lang" th:value="${selectedLang}">
+            <input type="hidden" name="tab" value="quote-options">
+            <input name="valueCode" placeholder="valueCode" required>
+            <input name="labelEn" placeholder="Label EN" required>
+            <input name="labelZh" placeholder="Label 中文" required>
+            <input name="sortOrder" type="number" min="0" th:placeholder="#{admin.sort}">
+            <button class="btn" type="submit" th:text="#{admin.add}">Add</button>
+        </form>
+        <table>
+            <thead><tr><th>ID</th><th>valueCode</th><th>EN</th><th>中文</th><th th:text="#{admin.sort}">Sort</th><th th:text="#{admin.action}">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="opt : ${budgetOptions}">
+                <form th:action="@{/admin/options/update}" method="post">
+                    <td><input type="hidden" name="id" th:value="${opt.id}"><input type="hidden" name="type" value="BUDGET"><span th:text="${opt.id}"></span></td>
+                    <td><input name="valueCode" th:value="${opt.valueCode}" required></td>
+                    <td><input name="labelEn" th:value="${opt.labelEn}" required></td>
+                    <td><input name="labelZh" th:value="${opt.labelZh}" required></td>
+                    <td><input name="sortOrder" type="number" min="0" th:value="${opt.sortOrder}"></td>
+                    <td class="action-row">
+                        <input type="hidden" name="lang" th:value="${selectedLang}">
+                        <input type="hidden" name="tab" value="quote-options">
+                        <button type="submit" class="btn" th:text="#{admin.save}">Save</button>
+                </form>
+                <form th:action="@{/admin/options/delete}" method="post" class="inline-delete">
+                    <input type="hidden" name="id" th:value="${opt.id}">
+                    <input type="hidden" name="lang" th:value="${selectedLang}">
+                    <input type="hidden" name="tab" value="quote-options">
+                    <button type="submit" th:text="#{admin.delete}">Delete</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${activeTab == 'services'}">
+        <h2 th:text="#{admin.services.title}">Core Services Content</h2>
+        <form class="form-grid" th:action="@{/admin/service-items}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="lang" th:value="${selectedLang}">
+            <input type="hidden" name="tab" value="services">
+            <label>Title EN<input name="titleEn" required></label>
+            <label>Title 中文<input name="titleZh" required></label>
+            <label class="span-2">Description EN<textarea name="descriptionEn" rows="2" required></textarea></label>
+            <label class="span-2">Description 中文<textarea name="descriptionZh" rows="2" required></textarea></label>
+            <label>Image File<input type="file" name="imageFile" accept="image/*"></label>
+            <label>Image URL<input name="imageUrl"></label>
+            <label><span th:text="#{admin.sort}">Sort</span><input name="sortOrder" type="number" min="0"></label>
+            <button class="btn" type="submit" th:text="#{admin.add}">Add</button>
+        </form>
+        <table>
+            <thead><tr><th>ID</th><th>Title EN</th><th>Title 中文</th><th>Image</th><th th:text="#{admin.sort}">Sort</th><th>Active</th><th th:text="#{admin.action}">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="item : ${serviceItems}">
+                <form th:action="@{/admin/service-items/update}" method="post" enctype="multipart/form-data">
+                    <td><input type="hidden" name="id" th:value="${item.id}"><span th:text="${item.id}"></span></td>
+                    <td><input name="titleEn" th:value="${item.titleEn}" required></td>
+                    <td><input name="titleZh" th:value="${item.titleZh}" required></td>
+                    <td>
+                        <a th:if="${item.imageUrl != null and !item.imageUrl.isBlank()}" th:href="${item.imageUrl}" target="_blank" th:text="${item.imageUrl}"></a>
+                        <input type="hidden" name="existingImage" th:value="${item.imageUrl}">
+                        <input type="file" name="imageFile" accept="image/*">
+                        <input name="imageUrl" placeholder="or image URL">
+                    </td>
+                    <td><input name="sortOrder" type="number" min="0" th:value="${item.sortOrder}"></td>
+                    <td><input type="checkbox" name="active" value="true" th:checked="${item.active}"></td>
+                    <td class="action-row">
+                        <input type="hidden" name="lang" th:value="${selectedLang}">
+                        <input type="hidden" name="tab" value="services">
+                        <button type="submit" class="btn" th:text="#{admin.save}">Save</button>
+                </form>
+                <form th:action="@{/admin/service-items/delete}" method="post" class="inline-delete">
+                    <input type="hidden" name="id" th:value="${item.id}">
+                    <input type="hidden" name="lang" th:value="${selectedLang}">
+                    <input type="hidden" name="tab" value="services">
+                    <button type="submit" th:text="#{admin.delete}">Delete</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${activeTab == 'blogs'}">
+        <h2 th:text="#{admin.blogs.title}">Blog Management</h2>
+        <form class="form-grid" th:action="@{/admin/blogs}" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="lang" th:value="${selectedLang}">
+            <input type="hidden" name="tab" value="blogs">
+            <label>Title EN<input name="titleEn" required></label>
+            <label>Title 中文<input name="titleZh" required></label>
+            <label class="span-2">Summary EN<textarea name="summaryEn" rows="2" required></textarea></label>
+            <label class="span-2">Summary 中文<textarea name="summaryZh" rows="2" required></textarea></label>
+            <label class="span-2">Content EN<textarea name="contentEn" rows="6" required></textarea></label>
+            <label class="span-2">Content 中文<textarea name="contentZh" rows="6" required></textarea></label>
+            <label>Cover File<input type="file" name="coverImageFile" accept="image/*"></label>
+            <label>Cover URL<input name="coverImagePath"></label>
+            <label><span th:text="#{admin.sort}">Sort</span><input name="sortOrder" type="number" min="0"></label>
+            <label><span>Published</span><input type="checkbox" name="published" value="true" checked></label>
+            <button class="btn span-2" type="submit" th:text="#{admin.add}">Add</button>
+        </form>
+
+        <table>
+            <thead><tr><th>ID</th><th>Title EN</th><th>Title 中文</th><th>Summary EN</th><th>Summary 中文</th><th>Content EN</th><th>Content 中文</th><th>Cover</th><th th:text="#{admin.sort}">Sort</th><th>Published</th><th th:text="#{admin.action}">Action</th></tr></thead>
+            <tbody>
+            <tr th:each="post : ${blogs}">
+                <form th:action="@{/admin/blogs/update}" method="post" enctype="multipart/form-data">
+                    <td><input type="hidden" name="id" th:value="${post.id}"><span th:text="${post.id}"></span></td>
+                    <td><input name="titleEn" th:value="${post.titleEn}" required></td>
+                    <td><input name="titleZh" th:value="${post.titleZh}" required></td>
+                    <td><textarea name="summaryEn" rows="3" required th:text="${post.summaryEn}"></textarea></td>
+                    <td><textarea name="summaryZh" rows="3" required th:text="${post.summaryZh}"></textarea></td>
+                    <td><textarea name="contentEn" rows="5" required th:text="${post.contentEn}"></textarea></td>
+                    <td><textarea name="contentZh" rows="5" required th:text="${post.contentZh}"></textarea></td>
+                    <td>
+                        <a th:if="${post.coverImagePath != null and !post.coverImagePath.isBlank()}" th:href="${post.coverImagePath}" target="_blank" th:text="${post.coverImagePath}"></a>
+                        <input type="hidden" name="existingCover" th:value="${post.coverImagePath}">
+                        <input type="file" name="coverImageFile" accept="image/*">
+                        <input name="coverImagePath" placeholder="or image URL">
+                    </td>
+                    <td><input name="sortOrder" type="number" min="0" th:value="${post.sortOrder}"></td>
+                    <td><input type="checkbox" name="published" value="true" th:checked="${post.published}"></td>
+                    <td class="action-row">
+                        <input type="hidden" name="lang" th:value="${selectedLang}">
+                        <input type="hidden" name="tab" value="blogs">
+                        <button type="submit" class="btn" th:text="#{admin.save}">Save</button>
+                </form>
+                <form th:action="@{/admin/blogs/delete}" method="post" class="inline-delete">
+                    <input type="hidden" name="id" th:value="${post.id}">
+                    <input type="hidden" name="lang" th:value="${selectedLang}">
+                    <input type="hidden" name="tab" value="blogs">
+                    <button type="submit" th:text="#{admin.delete}">Delete</button>
+                </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section th:if="${activeTab == 'quotes'}">
+        <h2 th:text="#{admin.quotes.title}">Quote Records</h2>
+        <a class="btn" th:href="@{/admin/quotes/export}" th:text="#{admin.export}">Export CSV</a>
+        <table>
+            <thead><tr><th>ID</th><th th:text="#{form.name}">Name</th><th th:text="#{form.city}">City</th><th th:text="#{form.area}">Area</th><th th:text="#{form.style}">Style</th><th th:text="#{quoteResult.amount}">Amount</th><th th:text="#{admin.time}">Time</th></tr></thead>
+            <tbody>
+            <tr th:each="q : ${quotes}">
+                <td th:text="${q.id}"></td>
+                <td th:text="${q.name}"></td>
+                <td th:text="${q.city}"></td>
+                <td th:text="${q.areaM2}"></td>
+                <td th:text="${q.style}"></td>
+                <td th:text="${q.quoteAmount}"></td>
+                <td th:text="${q.createdAt}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+<script>
+    (function () {
+        const select = document.getElementById('adminLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{services.title}">Services</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <section class="service-banner card">
+        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=80" alt="Renovation service banner">
+    </section>
+    <h1 th:text="#{services.h1}">Core Renovation Services</h1>
+    <div class="cards media-grid">
+        <article class="card media-card" th:each="item : ${serviceItems}">
+            <img th:src="${item.imageUrl}" th:alt="${item.title}">
+            <h3 th:text="${item.title}"></h3>
+            <p th:text="${item.description}"></p>
+        </article>
+    </div>
+</main>
+<footer class="site-footer"><div class="container" th:text="#{common.footer}">Apex Decor</div></footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

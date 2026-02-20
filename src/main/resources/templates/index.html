@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{index.title}">Professional Renovation Company</title>
+    <meta name="description" th:content="#{index.description}">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <h1 th:text="#{index.hero.title}">Turn Every Space into Signature Work</h1>
+                <p th:text="#{index.hero.subtitle}">High-quality residential renovation with design, construction, and materials in one delivery flow.</p>
+                <a class="btn" th:href="@{/quote}" th:text="#{index.hero.cta}">Get Free Quote</a>
+            </div>
+            <div class="hero-card media-card">
+                <img class="hero-image" src="https://images.unsplash.com/photo-1617103996702-96ff29b1c467?auto=format&fit=crop&w=1200&q=80" alt="Modern renovation living room">
+                <div class="media-content">
+                    <h3 th:text="#{index.why.title}">Why Choose Us</h3>
+                    <ul>
+                        <li th:text="#{index.why.1}">10+ years of premium projects</li>
+                        <li th:text="#{index.why.2}">Transparent quote and milestones</li>
+                        <li th:text="#{index.why.3}">Dedicated PM for every project</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section container">
+        <h2 th:text="#{index.cases.title}">Featured Projects</h2>
+        <div class="cards media-grid">
+            <article class="card media-card">
+                <img src="https://images.unsplash.com/photo-1616594039964-3b7b6e8f005a?auto=format&fit=crop&w=900&q=80" alt="Modern living room project">
+                <h3 th:text="#{index.case.1.title}">Modern Luxury</h3>
+                <p th:text="#{index.case.1.desc}">Large flat delivery.</p>
+            </article>
+            <article class="card media-card">
+                <img src="https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=900&q=80" alt="Kitchen renovation project">
+                <h3 th:text="#{index.case.2.title}">Scandi Style</h3>
+                <p th:text="#{index.case.2.desc}">Storage and layout upgrade.</p>
+            </article>
+            <article class="card media-card">
+                <img src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=900&q=80" alt="Bedroom renovation project">
+                <h3 th:text="#{index.case.3.title}">New Chinese</h3>
+                <p th:text="#{index.case.3.desc}">Customized woodwork and lighting.</p>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container" th:text="#{common.footer}">Apex Decor</div>
+</footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

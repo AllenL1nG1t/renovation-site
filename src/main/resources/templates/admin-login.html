@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.login.title}">Admin Login</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body class="admin-bg">
+<header class="site-header admin-topbar">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor Admin</div>
+        <label class="lang-select-wrap">
+            <span th:text="#{admin.language}">Language</span>
+            <select id="adminLangSelect">
+                <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+            </select>
+        </label>
+    </div>
+</header>
+<main class="admin-login-wrap">
+    <h1 th:text="#{admin.login.h1}">Admin Login</h1>
+    <p th:if="${error}" class="alert" th:text="${error}"></p>
+    <form method="post" th:action="@{/admin/login}" class="form-grid">
+        <label><span th:text="#{admin.login.username}">Username</span><input name="username" required></label>
+        <label><span th:text="#{admin.login.password}">Password</span><input type="password" name="password" required></label>
+        <button class="btn" type="submit" th:text="#{admin.login.submit}">Login</button>
+    </form>
+</main>
+<script>
+    (function () {
+        const select = document.getElementById('adminLangSelect');
+        if (!select) {
+            return;
+        }
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

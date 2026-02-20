@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{quote.title}">Free Quote</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <h1 th:text="#{quote.h1}">Online Renovation Quote</h1>
+    <p th:text="#{quote.subtitle}">Fill your details to get an instant estimate.</p>
+
+    <div th:if="${notCovered}" class="alert" th:text="#{quote.notCovered}">Area not covered.</div>
+    <div th:if="${!googleMapsEnabled}" class="alert" th:text="#{quote.address.disabled}">Address autocomplete is off. Configure google.maps.api-key.</div>
+
+    <form class="form-grid" th:action="@{/quote}" th:object="${quoteForm}" method="post">
+        <label><span th:text="#{form.name}">Name</span><input th:field="*{name}" required></label>
+        <label><span th:text="#{form.email}">Email</span><input type="email" th:field="*{email}" required></label>
+        <label><span th:text="#{form.phone}">Phone</span><input th:field="*{phone}" required></label>
+        <label class="span-2"><span th:text="#{form.address}">Address</span><input id="addressInput" th:field="*{address}" required></label>
+        <label><span th:text="#{form.city}">City</span><input id="cityInput" th:field="*{city}" required></label>
+        <label><span th:text="#{form.zipCode}">Zip Code</span><input id="zipInput" th:field="*{zipCode}" required></label>
+        <label><span th:text="#{form.area}">Area (m2)</span><input type="number" th:field="*{areaM2}" min="20" max="1000" required></label>
+        <label><span th:text="#{form.style}">Style</span>
+            <select th:field="*{style}">
+                <option th:each="opt : ${styleOptions}" th:value="${opt.value}" th:text="${opt.label}"></option>
+            </select>
+        </label>
+        <label class="span-2"><span th:text="#{form.budget}">Budget</span>
+            <select th:field="*{budgetRange}">
+                <option th:each="opt : ${budgetOptions}" th:value="${opt.value}" th:text="${opt.label}"></option>
+            </select>
+        </label>
+        <button class="btn span-2" type="submit" th:text="#{quote.submit}">Generate Quote</button>
+    </form>
+
+    <div class="ai-box">
+        <h3 th:text="#{quote.ai.title}">AI Assistant Placeholder</h3>
+        <p th:text="#{quote.ai.desc}">You can insert Tidio or Dialogflow script here.</p>
+    </div>
+</main>
+<footer class="site-footer"><div class="container" th:text="#{common.footer}">Apex Decor</div></footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+<script th:if="${googleMapsEnabled}" th:inline="javascript">
+    function initGooglePlaces() {
+        const addressInput = document.getElementById('addressInput');
+        const cityInput = document.getElementById('cityInput');
+        const zipInput = document.getElementById('zipInput');
+        if (!addressInput || !window.google || !google.maps || !google.maps.places) {
+            return;
+        }
+
+        const autocomplete = new google.maps.places.Autocomplete(addressInput, {
+            types: ['geocode'],
+            fields: ['formatted_address', 'address_components']
+        });
+
+        autocomplete.addListener('place_changed', function () {
+            const place = autocomplete.getPlace();
+            if (!place) return;
+            if (place.formatted_address) {
+                addressInput.value = place.formatted_address;
+            }
+
+            let city = '';
+            let zipCode = '';
+            (place.address_components || []).forEach(function (component) {
+                const types = component.types || [];
+                if (types.includes('locality')) city = component.long_name;
+                if (!city && types.includes('administrative_area_level_2')) city = component.long_name;
+                if (!city && types.includes('administrative_area_level_1')) city = component.long_name;
+                if (types.includes('postal_code')) zipCode = component.long_name;
+            });
+
+            if (city) cityInput.value = city;
+            if (zipCode) zipInput.value = zipCode;
+        });
+    }
+</script>
+<script th:if="${googleMapsEnabled}" th:src="@{|https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&libraries=places&callback=initGooglePlaces|}" async defer></script>
+</body>
+</html>

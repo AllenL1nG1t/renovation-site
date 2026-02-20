@@ -1,0 +1,11 @@
+target/
+.idea/
+.m2/
+*.iml
+
+data/
+uploads/
+*.log
+
+tmp-cookies.txt
+tmp-upload-test.jpg

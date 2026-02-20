@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{quoteResult.title}">Quote Result</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <h1 th:text="#{quoteResult.h1}">Quote Generated</h1>
+    <div class="result-card" th:if="${quoteResult != null}">
+        <p><strong th:text="#{quoteResult.customer}">Customer:</strong> <span th:text="${quoteResult.name}"></span></p>
+        <p><strong th:text="#{quoteResult.city}">City:</strong> <span th:text="${quoteResult.city}"></span> <span th:text="${quoteResult.zipCode}"></span></p>
+        <p><strong th:text="#{quoteResult.area}">Area:</strong> <span th:text="${quoteResult.areaM2}"></span>m2</p>
+        <p><strong th:text="#{quoteResult.style}">Style:</strong> <span th:text="${quoteResult.style}"></span></p>
+        <p class="price"><strong th:text="#{quoteResult.amount}">Estimated Price:</strong> <span th:text="${quoteResult.quoteAmount}"></span></p>
+        <p th:text="${quoteResult.detailsText}"></p>
+    </div>
+    <a class="btn" th:href="@{/quote}" th:text="#{quoteResult.retry}">Try Another</a>
+</main>
+<footer class="site-footer"><div class="container" th:text="#{common.footer}">Apex Decor</div></footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

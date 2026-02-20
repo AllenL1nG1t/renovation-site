@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{contact.title}">Contact Us</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <h1 th:text="#{contact.h1}">Contact Consultant</h1>
+    <div th:if="${sent}" class="ok" th:text="#{contact.sent}">Submitted successfully.</div>
+    <form class="form-grid" th:action="@{/contact}" th:object="${contactForm}" method="post">
+        <label><span th:text="#{form.name}">Name</span><input th:field="*{name}" required></label>
+        <label><span th:text="#{form.email}">Email</span><input type="email" th:field="*{email}" required></label>
+        <label><span th:text="#{form.phone}">Phone</span><input th:field="*{phone}" required></label>
+        <label class="span-2"><span th:text="#{contact.message}">Message</span><textarea th:field="*{message}" rows="4" required></textarea></label>
+        <button class="btn span-2" type="submit" th:text="#{contact.submit}">Submit</button>
+    </form>
+    <div class="contact-meta">
+        <p th:text="#{contact.phone}">Phone: 400-800-1234</p>
+        <p th:text="#{contact.address}">Address: Example Road 88</p>
+        <p th:text="#{contact.map}">Map: Replace with embedded map.</p>
+    </div>
+</main>
+<footer class="site-footer"><div class="container" th:text="#{common.footer}">Apex Decor</div></footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>

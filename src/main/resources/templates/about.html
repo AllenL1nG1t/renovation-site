@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{about.title}">About Us</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav-wrap">
+        <div class="logo">Apex Decor</div>
+        <nav class="admin-nav-actions">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/services}" th:text="#{nav.services}">Services</a>
+            <a th:href="@{/blog}" th:text="#{nav.blog}">Blog</a>
+            <a th:href="@{/quote}" th:text="#{nav.quote}">Quote</a>
+            <a th:href="@{/contact}" th:text="#{nav.contact}">Contact</a>
+            <a th:href="@{/about}" th:text="#{nav.about}">About</a>
+            <label class="lang-select-wrap">
+                <span th:text="#{lang.label}">Lang</span>
+                <select id="siteLangSelect">
+                    <option value="en" th:selected="${#locale.language == 'en'}">EN</option>
+                    <option value="zh_CN" th:selected="${#locale.language == 'zh'}">中文</option>
+                </select>
+            </label>
+        </nav>
+    </div>
+</header>
+<main class="container section">
+    <h1 th:text="#{about.h1}">About Apex Decor</h1>
+    <p th:text="#{about.intro}">We provide one-stop design and construction services with transparent project management.</p>
+    <div class="cards">
+        <article class="card"><h3 th:text="#{about.1.title}">Design Capability</h3><p th:text="#{about.1.desc}">Multi-style design team.</p></article>
+        <article class="card"><h3 th:text="#{about.2.title}">Build Standards</h3><p th:text="#{about.2.desc}">Milestone inspection and image records.</p></article>
+        <article class="card"><h3 th:text="#{about.3.title}">After-sales Support</h3><p th:text="#{about.3.desc}">Dedicated customer support and maintenance response.</p></article>
+    </div>
+</main>
+<footer class="site-footer"><div class="container" th:text="#{common.footer}">Apex Decor</div></footer>
+<script>
+    (function () {
+        const select = document.getElementById('siteLangSelect');
+        if (!select) return;
+        select.addEventListener('change', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', select.value);
+            window.location.href = url.toString();
+        });
+    })();
+</script>
+</body>
+</html>
